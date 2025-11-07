@@ -122,3 +122,8 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+API_KEY = "AIzaSyCV2wliE9wFRXGsaDIfk_nuf3DxYazHPiY"
+API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent"
+TELEGRAM_BOT_TOKEN = "8171152046:AAHhxfJceg8Zr5W5oLldPi9xtlYN3Fd6f4k"

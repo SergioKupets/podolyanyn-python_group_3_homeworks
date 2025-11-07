@@ -84,12 +84,15 @@ from tourist_bot.models import Excursion
 from tourist_bot.views import excursions_list
 import asyncio
 from asgiref.sync import sync_to_async
+from django.test import TransactionTestCase
 
 
 class ExcursionListTest(TestCase):
     """
     Тести для перевірки асинхронної функції excursions_list у views.py.
     """
+
+# class ExcursionListTest(TransactionTestCase):
 
     @classmethod
     def setUpTestData(cls):
@@ -168,7 +171,8 @@ from tourist_bot.ai_utils import call_gemini_api
 
 
 
-class GeminiIntegrationTest(TestCase):
+# class GeminiIntegrationTest(TestCase):
+class GeminiIntegrationTest(TransactionTestCase):
 
     @classmethod
     def setUpTestData(cls):
