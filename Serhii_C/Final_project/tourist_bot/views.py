@@ -1,11 +1,39 @@
+from http.client import responses
+
+# from click import prompt
 from django.shortcuts import render
+from telegramgemini import start
+import os
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Final_Project.settings')
+import django
+django.setup()
+from django.conf import settings
+
 from .models import Excursion
 from .models import Excursion  # Імпортуємо вашу модель
 from django.db.models.query import QuerySet
 from typing import List, Dict, Any, Union,Iterable
-# from gemini_api import generate_ai_response  # Місце для майбутнього імпорту AI
+from .ai_utils import call_gemini_api
 from asgiref.sync import sync_to_async
 import asyncio
+import telegram
+from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters
+from .ai_utils import *
+TELEGRAM_TOKEN = ""
+
+async def start(update, context):
+    await context.bot.send_message(
+        chat_id=update.effective_chat.id,
+        text="Привіт! Я AI-гід вашої туристичної компанії. Запитайте мене про наші екскурсії, їхні ціни, умови чи відгуки!"
+    )
+
+async def handle_any_message(update, context):
+    if update.message.text:
+        user_query = update.text
+        prompt = await  excursions_list(user_query)
+        response = await call_gemini_api(prompt)
+        await update.message.reply_text(response)
+
 
 
 def prepering_data_for_ai(excursions: Iterable[Excursion]):
@@ -58,3 +86,17 @@ async def excursions_list(user_query):
         f"{user_query}"
     )
     return final_prompt
+
+def main():
+     app = ApplicationBuilder().token(TELEGRAM_TOKEN).build()
+
+     app.add_handler(CommandHandler('start', start))
+     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND | filters.VOICE, handle_any_message))
+
+
+     print("🤖 Бот запущено. Очікую повідомлень...")
+     app.run_polling()
+
+if __name__ == "__main__":
+    main()
+
